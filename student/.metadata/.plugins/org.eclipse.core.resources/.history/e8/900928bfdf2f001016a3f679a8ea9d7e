@@ -1,0 +1,11 @@
+package com.example.demo.controller;
+
+import com.example.demo.model.Student;
+import com.example.demo.model.Course;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.client.RestTemplate;
+
+public class StudentController {
+
+}

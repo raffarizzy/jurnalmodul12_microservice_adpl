@@ -1,0 +1,47 @@
+package com.example.demo.controller;
+
+import com.example.demo.model.Student;
+import com.example.demo.model.Course;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.client.RestTemplate;
+
+import java.util.Arrays;
+import java.util.List;
+
+@RestController
+@RequestMapping("/students")
+public class StudentController {
+
+    @Autowired
+    private RestTemplate restTemplate;
+
+    @GetMapping("/{nim}/courses")
+    public Student getStudentWithCourses(@PathVariable String nim) {
+        List<Course> courses = Arrays.asList(restTemplate.getForObject(
+            "http://localhost:8083/courses/", Course[].class));
+
+        return new Student("Andi", nim, courses);
+    }
+    @GetMapping("/all")
+    public List<Student> getAllStudentsWithCourses() {
+        Course[] allCourses = restTemplate.getForObject("http://localhost:8083/courses/", Course[].class);
+
+        // Safeguard: make sure we got at least 2 courses
+        if (allCourses == null || allCourses.length < 2) {
+            throw new RuntimeException("Course list is incomplete");
+        }
+
+        // Separate course lists
+        List<Course> andiCourses = List.of(allCourses[0]);
+        List<Course> budiCourses = List.of(allCourses[1]);
+        List<Course> citraCourses = Arrays.asList(allCourses); // full list
+
+        Student s1 = new Student("Andi", "123", andiCourses);
+        Student s2 = new Student("Budi", "456", budiCourses);
+        Student s3 = new Student("Citra", "789", citraCourses);
+
+        return List.of(s1, s2, s3);
+    }
+
+}

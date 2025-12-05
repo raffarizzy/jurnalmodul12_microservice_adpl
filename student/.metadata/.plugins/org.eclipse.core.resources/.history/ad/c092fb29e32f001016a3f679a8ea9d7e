@@ -1,0 +1,26 @@
+package com.example.demo.controller;
+
+import com.example.demo.model.Student;
+import com.example.demo.model.Course;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.client.RestTemplate;
+
+import java.util.Arrays;
+import java.util.List;
+
+@RestController
+@RequestMapping("/students")
+public class StudentController {
+
+    @Autowired
+    private RestTemplate restTemplate;
+
+    @GetMapping("/{nim}/courses")
+    public Student getStudentWithCourses(@PathVariable String nim) {
+        List<Course> courses = Arrays.asList(restTemplate.getForObject(
+            "http://localhost:8083/courses/", Course[].class));
+
+        return new Student("Andi", nim, courses);
+    }
+}
